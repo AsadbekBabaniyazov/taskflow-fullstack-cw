@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — TaskFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand fw-bold" href="#">TaskFlow</a>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-white small" id="userGreeting">Loading...</span>
+        <button class="btn btn-outline-light btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-4 py-4">
+    <div class="row g-4">
+      <!-- Left Sidebar: Projects -->
+      <div class="col-md-4 col-lg-3">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold">My Projects</h6>
+            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#projectModal">+ New</button>
+          </div>
+          <ul class="list-group list-group-flush" id="projectList">
+            <li class="list-group-item text-muted small">Loading projects...</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Main Area: Tasks -->
+      <div class="col-md-8 col-lg-9">
+        <div id="noProjectSelected" class="card shadow-sm p-5 text-center text-muted">
+          <h5>Select or create a project to manage tasks</h5>
+          <p class="mb-0 small">All changes are persisted in PostgreSQL via RESTful API endpoints.</p>
+        </div>
+
+        <div id="projectWorkspace" class="d-none">
+          <div class="card shadow-sm mb-4">
+            <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <h4 class="mb-1" id="activeProjectTitle">Project Title</h4>
+                <p class="text-muted mb-0 small" id="activeProjectDesc">Project description</p>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#taskModal" id="openNewTaskBtn">+ Add Task</button>
+                <button class="btn btn-outline-secondary btn-sm" id="editProjectBtn">Edit Project</button>
+                <button class="btn btn-outline-danger btn-sm" id="deleteProjectBtn">Delete</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="row g-2 mb-3">
+            <div class="col-sm-4">
+              <select class="form-select form-select-sm" id="statusFilter">
+                <option value="all">All Statuses</option>
+                <option value="todo">To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+            <div class="col-sm-8">
+              <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Search tasks by title..." />
+            </div>
+          </div>
+
+          <!-- Tasks List -->
+          <div class="row g-3" id="taskList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create/Edit Project Modal -->
+  <div class="modal fade" id="projectModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="projectForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="projectModalTitle">New Project</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editProjectId" />
+          <div class="mb-3">
+            <label class="form-label">Project Title *</label>
+            <input type="text" class="form-control" id="projectTitleInput" required maxlength="100" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" id="projectDescInput" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create/Edit Task Modal -->
+  <div class="modal fade" id="taskModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="taskForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="taskModalTitle">New Task</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editTaskId" />
+          <div class="mb-3">
+            <label class="form-label">Task Title *</label>
+            <input type="text" class="form-control" id="taskTitleInput" required maxlength="150" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" id="taskDescInput" rows="2"></textarea>
+          </div>
+          <div class="row g-2">
+            <div class="col-md-4">
+              <label class="form-label">Status</label>
+              <select class="form-select" id="taskStatusInput">
+                <option value="todo">To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Priority</label>
+              <select class="form-select" id="taskPriorityInput">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Due Date</label>
+              <input type="date" class="form-control" id="taskDueDateInput" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Task Comments Modal -->
+  <div class="modal fade" id="commentsModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="commentsModalTitle">Task Comments</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="commentsList" class="mb-3" style="max-height: 250px; overflow-y: auto;"></div>
+          <form id="commentForm" class="d-flex gap-2">
+            <input type="hidden" id="commentTaskId" />
+            <input type="text" class="form-control form-control-sm" id="commentInput" placeholder="Write a comment..." required />
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
